@@ -83,6 +83,7 @@ export default function StudyPage() {
   const [writingRubric, setWritingRubric] = useState<Record<string, number[]>>({});
   const [speakingIndex, setSpeakingIndex] = useState(0);
   const [speakingRubric, setSpeakingRubric] = useState<number[]>([2,2,2,2]);
+  const [speakingPhase, setSpeakingPhase] = useState<'prep'|'oral'>('prep');
   const [speakingDrafts, setSpeakingDrafts] = useState<Record<string, string>>({});
   const [recognitionActive, setRecognitionActive] = useState(false);
   const [vocabIndex, setVocabIndex] = useState(0);
@@ -141,6 +142,10 @@ export default function StudyPage() {
         const values = writingRubric['writing'] || [2,2,2,2];
         saveSelfScore('schreiben','Schreiben · Zeitprüfung und Selbstbewertung',Math.round(values.reduce((a,b)=>a+b,0)/16*100));
         setNotice('Hết giờ Schreiben. Bản nháp đã được giữ lại; kết quả tự đánh giá đã lưu.');
+      } else if (skill === 'sprechen' && speakingPhase === 'prep') {
+        setSpeakingPhase('oral');
+        setTimeLeft(15 * 60);
+        setNotice('Đã hết 15 phút chuẩn bị. Bắt đầu phần thi nói 15 phút.');
       } else if (skill === 'sprechen') {
         setExamRunning(false);
         setNotice('Hết giờ Sprechen. Bản nhận diện đã được giữ lại; hãy lưu tự đánh giá khi sẵn sàng.');
@@ -193,6 +198,7 @@ export default function StudyPage() {
     setShowTranscript({});
     setListeningPlayed({});
     setExamRunning(false);
+    setSpeakingPhase('prep');
     setTimeLeft(nextMode === 'exam' && nextSkill !== 'wortschatz' ? EXAM_SECONDS[nextSkill] : 0);
     examStartedAt.current = Date.now();
     if (nextMode === 'exam' && nextSkill !== 'wortschatz') {
@@ -224,6 +230,7 @@ export default function StudyPage() {
   function answerQuestion(question: ChoiceQuestion, choice: number) {
     if (mode === 'exam' && !examRunning) return;
     setAnswers((prev) => ({ ...prev, [question.id]: choice }));
+    markStudyDay();
   }
 
   function playGerman(text: string, groupId: string) {
@@ -302,7 +309,7 @@ export default function StudyPage() {
     const word = vocabulary[vocabIndex][0];
     const prev = saved.vocab[word];
     const level = known ? Math.min((prev?.level || 0) + 1, 5) : 0;
-    const days = known ? [1, 2, 4, 7, 14, 30][level] : 0;
+    const days = known ? [0, 1, 2, 4, 7, 14][level] : 0;
     setSaved((s) => ({
       ...s,
       vocab: {
@@ -452,10 +459,10 @@ export default function StudyPage() {
       <div className="study-layout">
         <section className="study-main-card">
           <div className="exercise-topline"><span className="exercise-kicker">SPRECHEN · {task.part}</span><span className="exercise-count">15 phút · Paarprüfung</span></div>
-          {mode==='exam' && <div className={'exam-clock ' + (timeLeft<180?'warning':'')}><Clock3 size={18}/><b>{formatTime(timeLeft)}</b><span>Zeit übrig</span><button onClick={()=>{setExamRunning(false);saveSelfScore('sprechen','Sprechen · Selbstbewertung',Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100));}}>Kết thúc</button></div>}
+          {mode==='exam' && <div className={'exam-clock ' + (timeLeft<180?'warning':'')}><Clock3 size={18}/><b>{formatTime(timeLeft)}</b><span>{speakingPhase==='prep'?'Vorbereitung':'Prüfung'}</span>{speakingPhase==='prep' ? <button onClick={()=>{setSpeakingPhase('oral');setTimeLeft(15*60);setNotice('Đã bắt đầu phần thi nói.');}}>Bắt đầu phần thi</button> : <button onClick={()=>{setExamRunning(false);saveSelfScore('sprechen','Sprechen · Selbstbewertung',Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100));}}>Nộp phần thi</button>}</div>
           <div className="speaking-progress">{speakingTasks.map((t,i)=><button key={t.id} className={i===speakingIndex?'active':''} onClick={()=>setSpeakingIndex(i)}><span>0{i+1}</span>{t.part}</button>)}</div>
           <h2 className="speaking-title">{task.title}</h2>
-          <div className="speaking-prompt"><span>AUFGABE</span><p>{task.prompt}</p></div>
+          {mode==='exam' && speakingPhase==='prep' && <div className="prep-banner"><Clock3 size={16}/><span>15 phút chuẩn bị: đọc yêu cầu, ghi ý chính và chọn ví dụ. Bạn có thể bắt đầu phần nói sớm bằng nút trên đồng hồ.</span></div>}<div className="speaking-prompt"><span>AUFGABE</span><p>{task.prompt}</p></div>
           <div className="speaking-cues"><h3>Gợi ý triển khai</h3><ul>{task.cues.map(x=><li key={x}>{x}</li>)}</ul></div>
           <div className="phrase-bank"><h3>Redemittel – Cụm từ hữu ích</h3><div>{task.useful.map(x=><button key={x} onClick={()=>setSpeakingDrafts(p=>({...p,[task.id]:(p[task.id]?p[task.id]+' ':'')+x}))}>{x}</button>)}</div></div>
           <div className="speaking-capture">
@@ -470,7 +477,7 @@ export default function StudyPage() {
           <div className="self-assessment speaking-self-assessment"><div><span className="exercise-kicker">SELBSTKONTROLLE</span><h3>Tự đánh giá phần nói</h3><p>Chấm khả năng giao tiếp, trình bày, từ vựng và độ chính xác. Không phải điểm phát âm tự động.</p></div>{['Hoàn thành yêu cầu của nhiệm vụ','Tương tác và phản hồi người cùng thi','Từ vựng, diễn đạt và tính mạch lạc','Ngữ pháp, phát âm và độ dễ hiểu'].map((label,i)=><label className="rubric-row" key={label}><span>{label}</span><select value={speakingRubric[i]} onChange={(e)=>setSpeakingRubric(p=>p.map((v,j)=>j===i?Number(e.target.value):v))}>{[0,1,2,3,4].map(v=><option key={v} value={v}>{v}/4</option>)}</select></label>)}<div className="self-score"><div><span>Điểm tự ước tính</span><b>{Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100)}/100</b></div></div><button className="solid-button" onClick={()=>saveSelfScore('sprechen','Sprechen · Selbstbewertung',Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100))}>Lưu điểm tự đánh giá <CheckCircle2 size={15}/></button></div>
           <div className="exercise-footer"><button className="outline-button" disabled={speakingIndex===0} onClick={()=>setSpeakingIndex(i=>i-1)}><ChevronLeft size={16}/> Trước</button><button className="solid-button" onClick={()=>{setSpeakingIndex(i=>(i+1)%speakingTasks.length);markStudyDay();}}>Phần tiếp theo <ChevronRight size={16}/></button></div>
         </section>
-        <aside className="study-side-card"><span className="side-card-eyebrow">MÜNDLICHE PRÜFUNG</span><h3>Cấu trúc phần nói</h3><div className="side-stat"><span>Teil 1</span><b>2–3 phút</b></div><div className="side-stat"><span>Teil 2</span><b>3–4 phút</b></div><div className="side-stat"><span>Teil 3</span><b>1–2 phút</b></div><div className="side-stat"><span>Chuẩn bị</span><b>15 phút</b></div><div className="score-threshold"><div><span>Gợi ý</span><b>Partnerarbeit</b></div></div><p className="side-small">Goethe thường tổ chức phần nói theo cặp. Phần mô phỏng này dùng prompt và speech-to-text để tự luyện; chưa có AI examiner chấm điểm.</p><button className="outline-button full" onClick={()=>startSkill('sprechen',mode==='exam'?'practice':'exam')}><Clock3 size={15}/>{mode==='exam'?'Luyện tập không giới hạn':'Bắt đầu bài nói 15 phút'}</button><button className="outline-button full" onClick={()=>{setTab('verlauf');setSkill('sprechen')}}><History size={15}/> Xem lịch sử luyện nói</button></aside>
+        <aside className="study-side-card"><span className="side-card-eyebrow">MÜNDLICHE PRÜFUNG</span><h3>Cấu trúc phần nói</h3><div className="side-stat"><span>Teil 1</span><b>2–3 phút</b></div><div className="side-stat"><span>Teil 2</span><b>3–4 phút</b></div><div className="side-stat"><span>Teil 3</span><b>1–2 phút</b></div><div className="side-stat"><span>Chuẩn bị</span><b>15 phút</b></div><div className="score-threshold"><div><span>Gợi ý</span><b>Partnerarbeit</b></div></div><p className="side-small">Goethe thường tổ chức phần nói theo cặp. Phần mô phỏng này dùng prompt và speech-to-text để tự luyện; chưa có AI examiner chấm điểm.</p><button className="outline-button full" onClick={()=>startSkill('sprechen',mode==='exam'?'practice':'exam')}><Clock3 size={15}/>{mode==='exam'?'Luyện tập không giới hạn':'Bắt đầu mô phỏng nói (15 + 15 phút)'}</button><button className="outline-button full" onClick={()=>{setTab('verlauf');setSkill('sprechen')}}><History size={15}/> Xem lịch sử luyện nói</button></aside>
       </div>
     );
   }
@@ -540,10 +547,21 @@ export default function StudyPage() {
     );
   }
 
+  function exportProgress() {
+    const backup = { saved, writingDrafts, speakingDrafts, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'deutschb1-study-backup.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   function renderHistory() {
     return (
       <section className="study-main-card history-card">
-        <div className="section-heading"><div><span className="exercise-kicker">LERNVERLAUF</span><h2>Lịch sử học tập</h2><p>Kết quả và tiến độ được lưu trên trình duyệt này.</p></div><button className="outline-button" onClick={()=>{if(confirm('Xóa toàn bộ lịch sử kết quả trên thiết bị này?'))setSaved(s=>({...s,results:[]}));}}>Xóa lịch sử</button></div>
+        <div className="section-heading"><div><span className="exercise-kicker">LERNVERLAUF</span><h2>Lịch sử học tập</h2><p>Kết quả và tiến độ được lưu trên trình duyệt này.</p></div><div className="history-actions"><button className="outline-button" onClick={exportProgress}><Save size={14}/> Sao lưu dữ liệu</button><button className="outline-button" onClick={()=>{if(confirm('Xóa toàn bộ lịch sử kết quả trên thiết bị này?'))setSaved(s=>({...s,results:[]}));}}>Xóa lịch sử</button></div></div>
         {saved.results.length===0 ? <div className="empty-state"><History size={28}/><b>Chưa có kết quả</b><p>Hoàn thành một bài luyện hoặc bài thi có giờ để xem lịch sử tại đây.</p></div> : <div className="history-table">{saved.results.map(r=><article className="history-row" key={r.id}><div><b>{r.title}</b><span>{new Date(r.date).toLocaleString('vi-VN')} · {r.durationSeconds?formatTime(r.durationSeconds):'Tự đánh giá'}</span></div><strong>{r.score}/100</strong><span className={r.passed?'history-pass':'history-fail'}>{r.passed?'ĐẠT ≥60':'CHƯA ĐẠT'}</span></article>)}</div>}
         <div className="storage-note"><ShieldCheck size={16}/><p>Dữ liệu được lưu cục bộ bằng trình duyệt (localStorage). Hiện tại không có tài khoản hoặc đồng bộ nhiều thiết bị; xóa dữ liệu trình duyệt có thể xóa tiến độ.</p></div>
       </section>
