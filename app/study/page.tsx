@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import KittyFace from '@/components/KittyFace';
 import {
-  ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, Flame, Headphones,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Clock3, Flame, Headphones,
   History, Library, Mic, PenLine, Save, ShieldCheck, Target, Trophy,
   Languages, RotateCcw, Check
 } from 'lucide-react';
