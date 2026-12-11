@@ -116,7 +116,17 @@ export default function Home() {
     ['Tổng quan', LayoutDashboard], ['Lesen', BookOpen], ['Hören', Headphones],
     ['Schreiben', PenLine], ['Sprechen', Mic2], ['Thi thử Goethe', ClipboardCheck],
   ] as const;
-  const start = (id: ModuleId) => { setActive(id); setMenu(false); };
+  const start = (id: ModuleId) => {
+    setMenu(false);
+    if (id === 'Lesen' || id === 'Hören' || id === 'Schreiben' || id === 'Sprechen') {
+      const skill = id === 'Lesen' ? 'lesen' : id === 'Hören' ? 'hoeren' : id === 'Schreiben' ? 'schreiben' : 'sprechen';
+      window.location.href = '/study?skill=' + skill;
+      return;
+    }
+    if (id === 'Từ vựng') { window.location.href = '/study?skill=wortschatz'; return; }
+    if (id === 'Thi thử Goethe') { window.location.href = '/study'; return; }
+    setActive(id);
+  };
   const progress = useMemo(() => Math.min(100, 35 + done.length * 5), [done]);
 
   return <main className="shell">
@@ -125,6 +135,8 @@ export default function Home() {
       <div className="side-label">HỌC TẬP</div>
       <nav>{nav.map(([label,Icon])=><button key={label} onClick={()=>start(label)} className={`nav-item ${active===label?'active':''}`}><Icon size={18}/><span>{label}</span>{label==='Thi thử Goethe'&&<span className="new-pill">NEW</span>}</button>)}</nav>
       <a className="nav-item library-nav-link" href="/library"><BookOpen size={18}/><span>Thư viện đề</span><span className="new-pill">9 NGUỒN</span></a>
+      <a className="nav-item library-nav-link" href="/study"><Target size={18}/><span>Phòng luyện thi</span><span className="new-pill">FULL</span></a>
+      <a className="nav-item library-nav-link" href="/library"><BookOpen size={18}/><span>Thư viện đề</span></a>
       <div className="side-label tools-label">CÔNG CỤ</div>
       <button className={`nav-item ${active==='Từ vựng'?'active':''}`} onClick={()=>start('Từ vựng')}><BookOpen size={18}/><span>Từ vựng B1</span></button>
       <button className={`nav-item ${active==='Ngữ pháp'?'active':''}`} onClick={()=>start('Ngữ pháp')}><Target size={18}/><span>Ngữ pháp B1</span></button>
@@ -141,7 +153,7 @@ export default function Home() {
           <div className="module-grid">{modules.map(m=>{const Icon=m.icon;return <button className="module-card" key={m.id} onClick={()=>start(m.id)}><div className={`module-icon ${m.color}`}><Icon size={21}/></div><div className="module-title"><b>{m.title}</b><span>{m.vi}</span></div><p>{m.desc}</p><div className="module-foot"><span>{m.count}</span><span className="round-arrow"><ArrowRight size={15}/></span></div></button>})}</div>
           <div className="lower-grid"><section className="practice-panel"><div className="section-heading compact"><div><h3>Bài học đề xuất</h3><p>Được chọn theo lộ trình B1.</p></div><button className="text-link" onClick={()=>start('Lộ trình')}>Tất cả <ArrowRight size={14}/></button></div>{tasks.map((t,i)=><div className="task-row" key={t.title}><div className={`task-number n${i+1}`}>0{i+1}</div><div className="task-info"><b>{t.title}</b><span>{t.type} · {t.time}</span></div><span className="task-level">{t.level}</span><button className="task-play" onClick={()=>setDone(v=>v.includes(t.title)?v.filter(x=>x!==t.title):[...v,t.title])}>{done.includes(t.title)?<CheckCircle2 size={17}/>:<Play size={15} fill="currentColor"/>}</button></div>)}</section>
             <aside className="progress-panel"><div className="section-heading compact"><div><h3>Tiến độ học tập</h3><p>Tổng quan tuần này.</p></div><CalendarDays size={18} className="muted-icon"/></div><div className="progress-ring-wrap"><div className="progress-ring" style={{background:`conic-gradient(#315de8 0 ${progress}%,#edf0f6 ${progress}% 100%)`}}><div><b>{progress}%</b><span>hoàn thành</span></div></div><div className="progress-copy"><b>Khởi đầu tốt!</b><p>Bài học được đánh dấu hoàn thành trong phiên này.</p></div></div><div className="progress-stats"><div><span>Thời gian học</span><b>—</b></div><div><span>Bài đã hoàn thành</span><b>{done.length}</b></div></div></aside></div>
-          <div className="exam-banner"><div className="exam-icon"><Trophy size={22}/></div><div><b>Thử sức với đề thi Goethe B1</b><p>Làm quen cấu trúc đề thi và kiểm tra trình độ hiện tại.</p></div><button onClick={()=>start('Thi thử Goethe')}>Vào thi thử <ArrowRight size={16}/></button></div>
+          <div className="exam-banner"><div className="exam-icon"><Trophy size={22}/></div><div><b>Thử sức với đề thi Goethe B1</b><p>Làm quen cấu trúc đề thi và kiểm tra trình độ hiện tại.</p></div><button onClick={()=>start('Thi thử Goethe')}>Vào phòng thi <ArrowRight size={16}/></button></div>
         </> : active==='Lộ trình' ? <LearningPath onSelect={start}/> : <PracticePanel module={active}/>}
         <footer><span>DeutschB1</span><span>Học tiếng Đức có chiến lược.</span><span className="footer-right"><LockKeyhole size={12}/> Dữ liệu học tập trên thiết bị trong phiên này</span></footer>
       </div>
