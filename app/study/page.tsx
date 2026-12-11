@@ -80,6 +80,10 @@ export default function StudyPage() {
   const [result, setResult] = useState<SavedResult | null>(null);
   const [showTranscript, setShowTranscript] = useState<Record<string, boolean>>({});
   const [listeningPlayed, setListeningPlayed] = useState<Record<string, boolean>>({});
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState('');
+  const [speechRate, setSpeechRate] = useState(0.88);
+  const [audioPlaying, setAudioPlaying] = useState(false);
   const [writingDrafts, setWritingDrafts] = useState<Record<string, string>>({});
   const [writingRubric, setWritingRubric] = useState<Record<string, number[]>>({});
   const [speakingIndex, setSpeakingIndex] = useState(0);
@@ -99,6 +103,10 @@ export default function StudyPage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setSaved({ ...emptySaved, ...JSON.parse(raw) });
+      const voice = localStorage.getItem('deutschb1_voice_uri');
+      const rate = Number(localStorage.getItem('deutschb1_speech_rate'));
+      if (voice) setSelectedVoiceURI(voice);
+      if (Number.isFinite(rate) && rate >= 0.5 && rate <= 1.5) setSpeechRate(rate);
       const d = localStorage.getItem(STORAGE_KEY + '_writing');
       if (d) setWritingDrafts(JSON.parse(d));
       const s = localStorage.getItem(STORAGE_KEY + '_speaking');
@@ -118,6 +126,27 @@ export default function StudyPage() {
     if (!hydrated) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   }, [saved, hydrated]);
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const refreshVoices = () => {
+      const german = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith('de'));
+      setAvailableVoices(german);
+    };
+    refreshVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('deutschb1_voice_uri', selectedVoiceURI);
+      localStorage.setItem('deutschb1_speech_rate', String(speechRate));
+    } catch {
+      // Voice preferences are optional when browser storage is unavailable.
+    }
+  }, [selectedVoiceURI, speechRate, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -190,6 +219,7 @@ export default function StudyPage() {
   }
 
   function startSkill(nextSkill: Skill, nextMode: Mode = 'practice') {
+    stopGerman();
     setSkill(nextSkill);
     setTab(nextSkill);
     setMode(nextMode);
@@ -235,17 +265,39 @@ export default function StudyPage() {
   }
 
   function playGerman(text: string, groupId: string) {
-    if (!('speechSynthesis' in window)) {
-      setNotice('Trình duyệt này chưa hỗ trợ đọc tiếng Đức. Dùng audio Goethe trong Thư viện đề.');
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setNotice('Trình duyệt này chưa hỗ trợ đọc văn bản. Mở audio Goethe trong Thư viện đề để nghe bản gốc.');
       return;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'de-DE';
-    utterance.rate = 0.88;
-    synthRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
-    setListeningPlayed((p) => ({ ...p, [groupId]: true }));
+    try {
+      window.speechSynthesis.cancel();
+      const germanVoices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith('de'));
+      const selectedVoice = germanVoices.find((voice) => voice.voiceURI === selectedVoiceURI)
+        || germanVoices.find((voice) => voice.lang.toLowerCase() === 'de-de')
+        || germanVoices[0];
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = selectedVoice?.lang || 'de-DE';
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.rate = speechRate;
+      utterance.onstart = () => setAudioPlaying(true);
+      utterance.onend = () => setAudioPlaying(false);
+      utterance.onerror = () => {
+        setAudioPlaying(false);
+        setNotice('Không phát được voice này. Hãy chọn Tự động hoặc một giọng tiếng Đức khác.');
+      };
+      synthRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+      setListeningPlayed((p) => ({ ...p, [groupId]: true }));
+      if (!selectedVoice) setNotice('Thiết bị chưa cung cấp danh sách German voice. Trình duyệt vẫn đang được yêu cầu đọc bằng de-DE; chất lượng tùy thiết bị.');
+    } catch {
+      setAudioPlaying(false);
+      setNotice('Không thể phát giọng đọc trên thiết bị này. Hãy thử mở trang bằng Chrome hoặc dùng audio gốc trong Thư viện đề.');
+    }
+  }
+
+  function stopGerman() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setAudioPlaying(false);
   }
 
   function saveWriting() {
@@ -309,8 +361,8 @@ export default function StudyPage() {
   function reviewVocab(known: boolean) {
     const word = vocabulary[vocabIndex][0];
     const prev = saved.vocab[word];
-    const level = known ? Math.min((prev?.level || 0) + 1, 5) : 0;
-    const days = known ? [0, 1, 2, 4, 7, 14][level] : 0;
+    const level = known ? Math.min((prev?.level || 0) + 1, 6) : 0;
+    const days = known ? [0, 1, 2, 4, 7, 14, 30][level] : 0;
     setSaved((s) => ({
       ...s,
       vocab: {
@@ -351,18 +403,39 @@ export default function StudyPage() {
           )}
           <div className="exercise-group-title">
             <div><span>{currentGroup?.part}</span><h2>{currentGroup?.title}</h2><p>{currentGroup?.instructions}</p></div>
-            {isListening && <button className="listen-button" onClick={() => playGerman(groupText || '', currentGroup?.id || '')}><Volume2 size={17}/> Nghe đoạn audio</button>}
+
           </div>
           {isListening ? (
             <div className="listening-box">
               <div className="audio-wave"><span/><span/><span/><span/><span/><span/><span/></div>
-              <div><b>Hörtext · Deutsch (de-DE)</b><p>Đang dùng giọng đọc tiếng Đức của thiết bị để luyện tập. Đây không phải audio thi chính thức.</p></div>
-              <button className="listen-button" onClick={() => playGerman(groupText || '', currentGroup?.id || '')}><Play size={15}/> Phát lại</button>
+              <div className="listening-copy"><b>Hörtext · Deutsch (de-DE)</b><p>{audioPlaying ? 'Đang phát giọng đọc…' : listeningPlayed[currentGroup?.id || ''] ? 'Đã phát đoạn này trong phiên hiện tại. Có thể nghe lại ở chế độ luyện tập.' : 'TTS dùng giọng Đức có sẵn trên trình duyệt hoặc thiết bị; không phải audio thi chính thức.'}</p></div>
+              <div className="listening-tools">
+                <label className="listen-setting">Giọng đọc
+                  <select value={availableVoices.some((voice) => voice.voiceURI === selectedVoiceURI) ? selectedVoiceURI : ''} onChange={(event) => setSelectedVoiceURI(event.target.value)}>
+                    <option value="">Tự động · ưu tiên de-DE</option>
+                    {availableVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
+                  </select>
+                </label>
+                <label className="listen-setting">Tốc độ
+                  <select value={speechRate} onChange={(event) => setSpeechRate(Number(event.target.value))}>
+                    <option value={0.7}>0.70× · chậm</option>
+                    <option value={0.8}>0.80×</option>
+                    <option value={0.88}>0.88× · mặc định</option>
+                    <option value={1}>1.00× · bình thường</option>
+                    <option value={1.1}>1.10×</option>
+                  </select>
+                </label>
+                <div className="listening-player-actions">
+                  <button className="listen-button" onClick={() => playGerman(groupText || '', currentGroup?.id || '')}><Play size={15}/> {audioPlaying ? 'Phát lại' : 'Phát audio'}</button>
+                  <button className="listen-stop-button" onClick={stopGerman} disabled={!audioPlaying && !listeningPlayed[currentGroup?.id || '']}><Pause size={15}/> Dừng</button>
+                </div>
+              </div>
+              <small className="listening-voice-note">{availableVoices.length ? `${availableVoices.length} giọng tiếng Đức có sẵn trên thiết bị.` : 'Chưa nhận được danh sách giọng Đức từ trình duyệt. Tùy thiết bị, có thể cần cài German text-to-speech voice.'}</small>
             </div>
           ) : (
             <div className="reading-text"><p>{groupText}</p></div>
           )}
-          {isListening && (
+          {isListening && mode === 'practice' && (
             <div className="transcript-control">
               <button onClick={() => setShowTranscript((p)=>({...p,[currentGroup?.id || '']:!p[currentGroup?.id || '']}))}>
                 {showTranscript[currentGroup?.id || ''] ? 'Ẩn transcript' : 'Hiện transcript tiếng Đức'}
@@ -601,13 +674,13 @@ export default function StudyPage() {
   return (
     <main className="study-app">
       <aside className="study-sidebar">
-        <Link href="/" className="study-brand"><span className="study-brand-mark"><KittyFace className="study-brand-kitty"/></span><b>deutsch<span>b1</span></b><small>GOETHE EXAM PREP</small></Link>
+        <Link href="/study" className="study-brand"><span className="study-brand-mark"><KittyFace className="study-brand-kitty"/></span><b>deutsch<span>b1</span></b><small>GOETHE EXAM PREP</small></Link>
         <div className="study-nav-label">HỌC VÀ ÔN THI</div>
         <nav>{navItems.map((n)=>{const Icon=n.icon;return <button key={n.id} onClick={()=>goTo(n.id)} className={tab===n.id?'active':''}><Icon size={17}/>{n.label}{n.id==='verlauf'&&saved.results.length>0&&<i>{saved.results.length}</i>}</button>;})}</nav>
         <div className="study-sidebar-bottom">
           <div className="local-save"><ShieldCheck size={16}/><div><b>Đã bật lưu tự động</b><small>Dữ liệu giữ trên thiết bị này</small></div></div>
           <Link href="/library"><Library size={16}/> Thư viện đề và nguồn audio <ArrowRight size={14}/></Link>
-          <Link href="/"><ArrowLeft size={16}/> Về trang chủ</Link>
+          <Link href="/study"><ArrowLeft size={16}/> Về tổng quan</Link>
         </div>
       </aside>
       <section className="study-workspace">

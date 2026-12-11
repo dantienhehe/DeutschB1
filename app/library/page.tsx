@@ -183,7 +183,7 @@ export default function LibraryPage() {
   return (
     <main className="library-shell">
       <header className="library-header">
-        <Link href="/" className="library-back"><ArrowLeft size={17} /> DeutschB1</Link>
+        <Link href="/study" className="library-back"><ArrowLeft size={17} /> DeutschB1</Link>
         <span className="library-header-label">GOETHE-ZERTIFIKAT B1 · SELF-STUDY LIBRARY</span>
       </header>
 

@@ -6,7 +6,7 @@ A Vietnamese-first self-study web app for Goethe-Zertifikat B1.
 
 - Personal study workspace: dashboard, module navigation, skill progress and results history.
 - Lesen: 30 original practice items across five reading groups, instant answer feedback, Vietnamese explanations and a 65-minute exam mode.
-- Hören: 30 original listening items across four listening groups. German text-to-speech uses the device/browser de-DE voice, includes transcript reveal for practice, and a 40-minute exam mode.
+- Hören: 30 original listening items across four listening groups. German text-to-speech uses an installed device/browser German voice (auto-prefers de-DE), with selectable voice and playback speed, transcript reveal during practice, and a 40-minute exam mode. This is synthetic speech, not official Goethe exam audio.
 - Schreiben: all three writing tasks with word counts, autosaved drafts, sample responses, requirements checklist and a four-criterion self-assessment; 60-minute mode.
 - Sprechen: all three speaking parts, prompts, planning cues, German Redemittel, browser speech recognition (when supported), saved transcripts, 15-minute preparation and 15-minute pair-exam simulation, plus self-assessment.
 - Wortschatz: B1 flashcards with Vietnamese meanings, German examples and local spaced-repetition scheduling.
@@ -29,7 +29,7 @@ npm run dev
 
 ## Data and privacy
 
-The current self-study edition stores progress and drafts locally in the browser on the device used. It does not yet provide user accounts, cross-device sync, cloud database backups or AI examiner grading. Speech recognition is browser-dependent and may use the browser/platform speech service. Do not store sensitive personal information in study drafts.
+The current self-study edition stores progress and drafts locally in the browser on the device used. It does not yet provide user accounts, cross-device sync, cloud database backups or AI examiner grading. Speech recognition and text-to-speech are browser/device-dependent and may use the browser/platform speech service. Installed German voices and their sound quality vary by device; use the official Goethe audio links in the library for authentic exam recordings. Do not store sensitive personal information in study drafts.
 
 ## Exam accuracy and content
 
@@ -39,4 +39,4 @@ Original questions in `lib/practice-data.ts` are independent practice content, n
 
 ## Automatic deployment
 
-Vercel native Git deployment requires the GitHub account to be added to the Vercel account's **Login Connections** and the repository to be selected as the project's connected Git repository. The project currently has manual source deployments until this account-level authorization is completed.
+Vercel native Git deployment requires the GitHub account to be added to the Vercel account's **Login Connections** and the repository to be selected as the project's connected Git repository. The connected GitHub repository automatically triggers a Vercel production deployment when changes are pushed to the `main` branch.
