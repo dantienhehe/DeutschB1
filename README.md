@@ -8,9 +8,9 @@ A Vietnamese-first self-study web app for Goethe-Zertifikat B1.
 - Lesen: 30 original practice items across five reading groups, instant answer feedback, Vietnamese explanations and a 65-minute exam mode.
 - Hören: 30 original listening items across four listening groups. German text-to-speech uses the device/browser de-DE voice, includes transcript reveal for practice, and a 40-minute exam mode.
 - Schreiben: all three writing tasks with word counts, autosaved drafts, sample responses, requirements checklist and a four-criterion self-assessment; 60-minute mode.
-- Sprechen: all three speaking parts, prompts, planning cues, German Redemittel, browser speech recognition (when supported), saved transcripts and self-assessment; 15-minute pair-exam simulation.
+- Sprechen: all three speaking parts, prompts, planning cues, German Redemittel, browser speech recognition (when supported), saved transcripts, 15-minute preparation and 15-minute pair-exam simulation, plus self-assessment.
 - Wortschatz: B1 flashcards with Vietnamese meanings, German examples and local spaced-repetition scheduling.
-- History: saves completed quiz results and self-assessment results locally.
+- History: saves completed quiz results and self-assessment results locally; progress can be exported as a JSON backup.
 - Exam resource library at `/library`: publisher-hosted Goethe model sets, audio resources, Goethe wordlist, online sample practice, Hueber resources and separately-labelled telc practice.
 
 ## Tech stack
