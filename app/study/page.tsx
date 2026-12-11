@@ -82,6 +82,7 @@ export default function StudyPage() {
   const [writingDrafts, setWritingDrafts] = useState<Record<string, string>>({});
   const [writingRubric, setWritingRubric] = useState<Record<string, number[]>>({});
   const [speakingIndex, setSpeakingIndex] = useState(0);
+  const [speakingRubric, setSpeakingRubric] = useState<number[]>([2,2,2,2]);
   const [speakingDrafts, setSpeakingDrafts] = useState<Record<string, string>>({});
   const [recognitionActive, setRecognitionActive] = useState(false);
   const [vocabIndex, setVocabIndex] = useState(0);
@@ -102,6 +103,11 @@ export default function StudyPage() {
       if (s) setSpeakingDrafts(JSON.parse(s));
     } catch {
       setNotice('Không đọc được dữ liệu đã lưu. Bạn vẫn có thể học trong phiên này.');
+    }
+    const requested = new URLSearchParams(window.location.search).get('skill');
+    if (requested && ['lesen','hoeren','schreiben','sprechen','wortschatz'].includes(requested)) {
+      setSkill(requested as Skill);
+      setTab(requested as Skill);
     }
     setHydrated(true);
   }, []);
@@ -128,7 +134,18 @@ export default function StudyPage() {
   }, [examRunning]);
 
   useEffect(() => {
-    if (examRunning && timeLeft === 0) finishChoiceExam(true);
+    if (examRunning && timeLeft === 0) {
+      if (skill === 'lesen' || skill === 'hoeren') finishChoiceExam(true);
+      else if (skill === 'schreiben') {
+        setExamRunning(false);
+        const values = writingRubric['writing'] || [2,2,2,2];
+        saveSelfScore('schreiben','Schreiben · Zeitprüfung und Selbstbewertung',Math.round(values.reduce((a,b)=>a+b,0)/16*100));
+        setNotice('Hết giờ Schreiben. Bản nháp đã được giữ lại; kết quả tự đánh giá đã lưu.');
+      } else if (skill === 'sprechen') {
+        setExamRunning(false);
+        setNotice('Hết giờ Sprechen. Bản nhận diện đã được giữ lại; hãy lưu tự đánh giá khi sẵn sàng.');
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft, examRunning]);
 
@@ -156,7 +173,6 @@ export default function StudyPage() {
   const knownVocab = Object.values(saved.vocab).filter((v) => v.level > 0).length;
   const lastResult = saved.results[0];
   const averageScore = saved.results.length ? Math.round(saved.results.reduce((s,r)=>s+r.score,0)/saved.results.length) : 0;
-  const currentGroupForAudio = skill === 'hoeren' && currentGroup ? currentGroup as ListeningGroup : null;
 
   function markStudyDay() {
     const today = dateKey();
@@ -395,8 +411,7 @@ export default function StudyPage() {
 
   function renderWriting() {
     const allWordCount = writingTasks.reduce((sum,t)=>sum+countWords(writingDrafts[t.id]||''),0);
-    const activeDraft = writingDrafts[writingTasks[0].id] || '';
-    const rubric = writingRubric['writing'] || [2,2,2,2];
+      const rubric = writingRubric['writing'] || [2,2,2,2];
     const score = Math.round(rubric.reduce((a,b)=>a+b,0)/16*100);
     return (
       <div className="study-layout writing-layout">
@@ -425,7 +440,7 @@ export default function StudyPage() {
             <button className="solid-button" onClick={()=>saveSelfScore('schreiben','Schreiben · Selbstbewertung',score)}>Lưu kết quả tự đánh giá <CheckCircle2 size={15}/></button>
           </div>
         </section>
-        <aside className="study-side-card"><span className="side-card-eyebrow">FORTSCHRITT</span><h3>Ba nhiệm vụ viết</h3><div className="side-stat"><span>Tổng số từ</span><b>{allWordCount}</b></div>{writingTasks.map(t=><div className="side-stat" key={t.id}><span>{t.part}</span><b>{countWords(writingDrafts[t.id]||'')} Wörter</b></div>)}<div className="score-threshold"><div><span>Thời gian trong đề</span><b>60 phút</b></div></div><button className="outline-button full" onClick={()=>setMode(mode==='exam'?'practice':'exam')}><Clock3 size={15}/>{mode==='exam'?'Đang ở chế độ thi':'Bật chế độ thi có giờ'}</button><p className="side-small">Gợi ý: phân bổ khoảng 20 + 25 + 15 phút cho ba phần. Không dành quá nhiều thời gian cho một nhiệm vụ.</p></aside>
+        <aside className="study-side-card"><span className="side-card-eyebrow">FORTSCHRITT</span><h3>Ba nhiệm vụ viết</h3><div className="side-stat"><span>Tổng số từ</span><b>{allWordCount}</b></div>{writingTasks.map(t=><div className="side-stat" key={t.id}><span>{t.part}</span><b>{countWords(writingDrafts[t.id]||'')} Wörter</b></div>)}<div className="score-threshold"><div><span>Thời gian trong đề</span><b>60 phút</b></div></div><button className="outline-button full" onClick={()=>startSkill('schreiben',mode==='exam'?'practice':'exam')}><Clock3 size={15}/>{mode==='exam'?'Làm luyện tập':'Bắt đầu 60 phút có giờ'}</button><p className="side-small">Gợi ý: phân bổ khoảng 20 + 25 + 15 phút cho ba phần. Không dành quá nhiều thời gian cho một nhiệm vụ.</p></aside>
       </div>
     );
   }
@@ -437,6 +452,7 @@ export default function StudyPage() {
       <div className="study-layout">
         <section className="study-main-card">
           <div className="exercise-topline"><span className="exercise-kicker">SPRECHEN · {task.part}</span><span className="exercise-count">15 phút · Paarprüfung</span></div>
+          {mode==='exam' && <div className={'exam-clock ' + (timeLeft<180?'warning':'')}><Clock3 size={18}/><b>{formatTime(timeLeft)}</b><span>Zeit übrig</span><button onClick={()=>{setExamRunning(false);saveSelfScore('sprechen','Sprechen · Selbstbewertung',Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100));}}>Kết thúc</button></div>}
           <div className="speaking-progress">{speakingTasks.map((t,i)=><button key={t.id} className={i===speakingIndex?'active':''} onClick={()=>setSpeakingIndex(i)}><span>0{i+1}</span>{t.part}</button>)}</div>
           <h2 className="speaking-title">{task.title}</h2>
           <div className="speaking-prompt"><span>AUFGABE</span><p>{task.prompt}</p></div>
@@ -451,9 +467,10 @@ export default function StudyPage() {
             </div>
             <p className="side-small">Nhận diện giọng nói phụ thuộc trình duyệt và quyền microphone. Nội dung nhận diện không phải điểm phát âm chính thức.</p>
           </div>
+          <div className="self-assessment speaking-self-assessment"><div><span className="exercise-kicker">SELBSTKONTROLLE</span><h3>Tự đánh giá phần nói</h3><p>Chấm khả năng giao tiếp, trình bày, từ vựng và độ chính xác. Không phải điểm phát âm tự động.</p></div>{['Hoàn thành yêu cầu của nhiệm vụ','Tương tác và phản hồi người cùng thi','Từ vựng, diễn đạt và tính mạch lạc','Ngữ pháp, phát âm và độ dễ hiểu'].map((label,i)=><label className="rubric-row" key={label}><span>{label}</span><select value={speakingRubric[i]} onChange={(e)=>setSpeakingRubric(p=>p.map((v,j)=>j===i?Number(e.target.value):v))}>{[0,1,2,3,4].map(v=><option key={v} value={v}>{v}/4</option>)}</select></label>)}<div className="self-score"><div><span>Điểm tự ước tính</span><b>{Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100)}/100</b></div></div><button className="solid-button" onClick={()=>saveSelfScore('sprechen','Sprechen · Selbstbewertung',Math.round(speakingRubric.reduce((a,b)=>a+b,0)/16*100))}>Lưu điểm tự đánh giá <CheckCircle2 size={15}/></button></div>
           <div className="exercise-footer"><button className="outline-button" disabled={speakingIndex===0} onClick={()=>setSpeakingIndex(i=>i-1)}><ChevronLeft size={16}/> Trước</button><button className="solid-button" onClick={()=>{setSpeakingIndex(i=>(i+1)%speakingTasks.length);markStudyDay();}}>Phần tiếp theo <ChevronRight size={16}/></button></div>
         </section>
-        <aside className="study-side-card"><span className="side-card-eyebrow">MÜNDLICHE PRÜFUNG</span><h3>Cấu trúc phần nói</h3><div className="side-stat"><span>Teil 1</span><b>2–3 phút</b></div><div className="side-stat"><span>Teil 2</span><b>3–4 phút</b></div><div className="side-stat"><span>Teil 3</span><b>1–2 phút</b></div><div className="side-stat"><span>Chuẩn bị</span><b>15 phút</b></div><div className="score-threshold"><div><span>Gợi ý</span><b>Partnerarbeit</b></div></div><p className="side-small">Goethe thường tổ chức phần nói theo cặp. Phần mô phỏng này dùng prompt và speech-to-text để tự luyện; chưa có AI examiner chấm điểm.</p><button className="outline-button full" onClick={()=>{setTab('verlauf');setSkill('sprechen')}}><History size={15}/> Xem lịch sử luyện nói</button></aside>
+        <aside className="study-side-card"><span className="side-card-eyebrow">MÜNDLICHE PRÜFUNG</span><h3>Cấu trúc phần nói</h3><div className="side-stat"><span>Teil 1</span><b>2–3 phút</b></div><div className="side-stat"><span>Teil 2</span><b>3–4 phút</b></div><div className="side-stat"><span>Teil 3</span><b>1–2 phút</b></div><div className="side-stat"><span>Chuẩn bị</span><b>15 phút</b></div><div className="score-threshold"><div><span>Gợi ý</span><b>Partnerarbeit</b></div></div><p className="side-small">Goethe thường tổ chức phần nói theo cặp. Phần mô phỏng này dùng prompt và speech-to-text để tự luyện; chưa có AI examiner chấm điểm.</p><button className="outline-button full" onClick={()=>startSkill('sprechen',mode==='exam'?'practice':'exam')}><Clock3 size={15}/>{mode==='exam'?'Luyện tập không giới hạn':'Bắt đầu bài nói 15 phút'}</button><button className="outline-button full" onClick={()=>{setTab('verlauf');setSkill('sprechen')}}><History size={15}/> Xem lịch sử luyện nói</button></aside>
       </div>
     );
   }
