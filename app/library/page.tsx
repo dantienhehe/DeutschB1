@@ -7,6 +7,7 @@ import {
   ShieldCheck, Volume2
 } from 'lucide-react';
 import Link from 'next/link';
+import KittyFace from '@/components/KittyFace';
 
 type Resource = {
   title: string;
@@ -195,6 +196,7 @@ export default function LibraryPage() {
           <div><b>{pdfCount}</b><span>tài liệu PDF/liên kết</span></div>
           <div><b>{audioCount}</b><span>audio nhúng</span></div>
         </div>
+        <div className="library-kitty"><KittyFace className="library-kitty-face"/><span>Hallo!</span></div>
       </section>
 
       <section className="library-notice">

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import KittyFace from '@/components/KittyFace';
 import {
   ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChevronLeft,
   ChevronRight, Clock3, Headphones, Mic, Pause, Play, RotateCcw,
@@ -519,7 +520,7 @@ export default function StudyPage() {
       <div className="overview-content">
         <div className="overview-hero">
           <div><span>DEUTSCH LERNEN · GOETHE B1</span><h1>Dein B1-Training.<br/>Học có chiến lược.</h1><p>Luyện bốn kỹ năng, làm bài có giờ và lưu kết quả ngay trên thiết bị.</p></div>
-          <div className="overview-seal"><GraduationCap size={36}/><b>GOETHE</b><strong>B1</strong><small>TRAINING</small></div>
+          <div className="overview-seal"><KittyFace className="overview-kitty"/><b>GOETHE</b><strong>B1</strong><small>TRAINING</small></div>
         </div>
         <div className="overview-stats">
           <div><span><Target size={16}/> Bài đã hoàn thành</span><b>{saved.results.length}</b><small>Các lần luyện đã lưu</small></div>
@@ -600,7 +601,7 @@ export default function StudyPage() {
   return (
     <main className="study-app">
       <aside className="study-sidebar">
-        <Link href="/" className="study-brand"><span>D</span><b>deutsch<span>b1</span></b><small>GOETHE EXAM PREP</small></Link>
+        <Link href="/" className="study-brand"><span className="study-brand-mark"><KittyFace className="study-brand-kitty"/></span><b>deutsch<span>b1</span></b><small>GOETHE EXAM PREP</small></Link>
         <div className="study-nav-label">HỌC VÀ ÔN THI</div>
         <nav>{navItems.map((n)=>{const Icon=n.icon;return <button key={n.id} onClick={()=>goTo(n.id)} className={tab===n.id?'active':''}><Icon size={17}/>{n.label}{n.id==='verlauf'&&saved.results.length>0&&<i>{saved.results.length}</i>}</button>;})}</nav>
         <div className="study-sidebar-bottom">
