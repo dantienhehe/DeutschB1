@@ -338,3 +338,21 @@ button:hover{transform:translateY(-1px)}
 .manual-score-entry button{height:36px;margin:0}
 @media(max-width:900px){.official-layout{grid-template-columns:minmax(0,1fr)}.official-side-card{position:static}}
 @media(max-width:560px){.official-heading{flex-direction:column}.official-time{align-self:flex-start}.official-file-grid{grid-template-columns:1fr}.official-audio-title{flex-direction:column}.official-note-footer{flex-direction:column}.manual-score-entry label{flex:1;min-width:calc(50% - 6px)}.manual-score-entry label input,.manual-score-entry label select{width:100%}}
+
+
+/* Source content is displayed inline in the DeutschB1 workspace */
+.official-live-section{margin:15px 0 22px}
+.official-live-section .section-heading{align-items:flex-start}
+.official-live-section h2{font:800 15px Manrope;color:#704f61;margin:0 0 4px}
+.official-live-section .section-heading p{font-size:9px;color:#9b8190;margin:0;line-height:1.5}
+.official-frame-shell{width:100%;overflow:hidden;border:1px solid #efd9e4;border-radius:11px;background:#fff}
+.official-interactive-frame{display:block;width:100%;height:1250px;border:0;background:#fff}
+.official-frame-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;color:#a18a98;font-size:8px;line-height:1.5}
+.official-frame-footer a{display:inline-flex;align-items:center;gap:4px;color:#bd6689;text-decoration:none;font-size:8px;font-weight:800}
+.official-set-switcher{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}
+.official-set-switcher button{border:1px solid #efd7e2;border-radius:8px;background:#fffdfd;color:#9c768a;padding:9px 11px;font-size:9px;font-weight:800;cursor:pointer}
+.official-set-switcher button.active{background:#df78a2;border-color:#df78a2;color:#fff;box-shadow:0 5px 14px #df78a228}
+.official-pdf-viewer{border:1px solid #efd9e4;border-radius:11px;overflow:hidden;background:#f6f0f3}
+.official-pdf-frame{display:block;width:100%;height:840px;border:0;background:#fff}
+.official-audio-card audio{display:block;width:100%}
+@media(max-width:700px){.official-interactive-frame{height:1450px}.official-pdf-frame{height:72vh;min-height:590px}.official-frame-footer{align-items:flex-start;flex-direction:column}}

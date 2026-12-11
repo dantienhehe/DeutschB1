@@ -4,10 +4,10 @@ A Vietnamese-first study workspace that prioritizes original Goethe-Institut B1 
 
 ## Source-first exam preparation
 
-- Lesen: opens Goethe's original interactive B1 model-exam module.
-- Hören: opens Goethe's original interactive listening module and provides direct players for the original adult B1-Modellsatz and B1-Übungssatz MP4 recordings.
-- Schreiben: opens Goethe's original tasks and assessment criteria. The app's text area is only a private draft pad; it does not invent prompts or grade the response.
-- Sprechen: opens Goethe's original speaking tasks, presentation slides and exam instructions. Practice with a partner is recommended because the official exam is a pair format.
+- Lesen, Hören, Schreiben and Sprechen: embed Goethe's own interactive B1 model-exam pages inside the DeutschB1 workspace. The tasks, answer fields, original media and feedback remain served by Goethe.
+- The original Goethe B1-Modellsatz / Übungssatz PDFs are embedded in an in-app PDF viewer at the relevant module start page. They include candidate sheets, examiner sheets, answer keys, listening transcripts and assessment criteria.
+- Hören also embeds the original adult B1-Modellsatz and B1-Übungssatz MP4 audio in native players. No TTS or generated substitute recordings are used.
+- Writing and speaking notes are private local drafts; they do not invent prompts or grade the response.
 - Original adult PDFs: B1-Modellsatz Erwachsene and B1-Übungssatz Erwachsene are linked from Goethe-Institut.
 - Wortliste: links to Goethe's official B1 wordlist PDF. The app's 50 flashcards are supplementary aids, not the complete official list.
 - Progress: manual score entries, private notes and spaced-repetition reviews are stored locally in this browser.

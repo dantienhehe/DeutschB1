@@ -100,6 +100,18 @@ function OfficialModule({
   onStudy: () => void;
 }) {
   const item = officialModules[skill];
+  const [paperSet, setPaperSet] = useState<'modell' | 'uebung'>('modell');
+  const pdfUrl = paperSet === 'modell' ? OFFICIAL.modellsatzPdf : OFFICIAL.uebungssatzPdf;
+  const pdfStartPage: Record<ExamSkill, number> = { lesen: 8, hoeren: 17, schreiben: 23, sprechen: 25 };
+  const audioUrl = paperSet === 'modell' ? OFFICIAL.modellsatzAudio : OFFICIAL.uebungssatzAudio;
+  const audioDuration = paperSet === 'modell' ? '37:21' : '39:13';
+  const paperName = paperSet === 'modell' ? 'B1-Modellsatz Erwachsene' : 'B1-Übungssatz Erwachsene';
+
+  function selectPaper(next: 'modell' | 'uebung') {
+    setPaperSet(next);
+    onStudy();
+  }
+
   return (
     <div className="official-layout">
       <section className="study-main-card official-main-card">
@@ -112,54 +124,82 @@ function OfficialModule({
           <span className="official-time"><Clock3 size={15}/>{item.time}</span>
         </div>
 
-        <div className="official-primary-block">
-          <span className="official-source-label">BÀI THI MẪU TƯƠNG TÁC GỐC</span>
-          <p>{item.purpose}</p>
-          <a className="official-primary-link" href={item.officialUrl} target="_blank" rel="noreferrer" onClick={onStudy}>
-            Mở bài {skillTitle[skill]} trên Goethe <ArrowRight size={17}/>
-          </a>
-          <small>Trang bài thi mở trực tiếp từ tên miền bfu.goethe.de. DeutschB1 không sao chép đề hoặc thay đổi đáp án.</small>
-        </div>
+        <section className="official-live-section">
+          <div className="section-heading">
+            <div>
+              <span className="official-source-label">GOETHE DIGITAL · ORIGINAL EXAM</span>
+              <h2>Làm bài thi gốc ngay trong DeutschB1</h2>
+              <p>Toàn bộ nội dung bên dưới được tải trực tiếp từ nền tảng tương tác của Goethe-Institut.</p>
+            </div>
+            <span className="official-origin-tag">LIVE SOURCE</span>
+          </div>
+          <div className="official-frame-shell">
+            <iframe
+              src={item.officialUrl}
+              title={'Goethe-Zertifikat B1 · ' + item.title}
+              className="official-interactive-frame"
+              loading="lazy"
+              allow="autoplay; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+          <div className="official-frame-footer">
+            <span>Đề, ô trả lời, hướng dẫn và phản hồi vẫn do Goethe cung cấp.</span>
+            <a href={item.officialUrl} target="_blank" rel="noreferrer" onClick={onStudy}>Mở bản nguồn nếu khung không hiển thị <ArrowUpRight size={13}/></a>
+          </div>
+        </section>
 
         {skill === 'hoeren' && (
           <section className="official-audio-section">
             <div className="section-heading">
-              <div><h2>Audio gốc của Goethe</h2><p>Phát trực tiếp từ máy chủ phân phối media của Goethe.</p></div>
-              <span className="official-origin-tag">ORIGINAL AUDIO</span>
+              <div>
+                <h2>Audio thi gốc · phát trong app</h2>
+                <p>Hai bản ghi âm nguyên bản do Goethe-Institut phát hành; không qua TTS hoặc xử lý giọng.</p>
+              </div>
+              <span className="official-origin-tag">ORIGINAL MP4</span>
+            </div>
+            <div className="official-set-switcher">
+              <button className={paperSet === 'modell' ? 'active' : ''} onClick={() => selectPaper('modell')}>Modellsatz · Bộ 1</button>
+              <button className={paperSet === 'uebung' ? 'active' : ''} onClick={() => selectPaper('uebung')}>Übungssatz · Bộ 2</button>
             </div>
             <article className="official-audio-card">
-              <div className="official-audio-title"><div><b>B1-Modellsatz Erwachsene</b><small>Hören · 37 phút 21 giây · MP4 gốc</small></div><a href={OFFICIAL.modellsatzPdf} target="_blank" rel="noreferrer">PDF đề gốc</a></div>
-              <audio controls preload="none">
-                <source src={OFFICIAL.modellsatzAudio} type="audio/mp4"/>
-                Trình duyệt không hỗ trợ phát file audio này.
+              <div className="official-audio-title">
+                <div><b>{paperName}</b><small>Hören · {audioDuration} · Audio MP4 nguyên bản</small></div>
+                <span className="official-origin-tag">GOETHE</span>
+              </div>
+              <audio controls preload="metadata" src={audioUrl}>
+                Trình duyệt không hỗ trợ phát file audio gốc này.
               </audio>
-              <a className="official-text-link" href={OFFICIAL.modellsatzAudio} target="_blank" rel="noreferrer">Mở file audio gốc trong tab mới</a>
+              <a className="official-text-link" href={audioUrl} target="_blank" rel="noreferrer">Mở file gốc làm phương án dự phòng</a>
             </article>
-            <article className="official-audio-card">
-              <div className="official-audio-title"><div><b>B1-Übungssatz Erwachsene</b><small>Hören · 39 phút 13 giây · MP4 gốc</small></div><a href={OFFICIAL.uebungssatzPdf} target="_blank" rel="noreferrer">PDF đề gốc</a></div>
-              <audio controls preload="none">
-                <source src={OFFICIAL.uebungssatzAudio} type="audio/mp4"/>
-                Trình duyệt không hỗ trợ phát file audio này.
-              </audio>
-              <a className="official-text-link" href={OFFICIAL.uebungssatzAudio} target="_blank" rel="noreferrer">Mở file audio gốc trong tab mới</a>
-            </article>
-            <p className="official-integrity-note">Không dùng TTS, không thay giọng, không đọc lại transcript. Đây là audio nguyên bản; tốc độ phát phụ thuộc trình phát của thiết bị.</p>
+            <p className="official-integrity-note">Khi làm bài tương tác ở trên, nên phát các đoạn âm thanh ngay trong đề Goethe để bám đúng trình tự. Trình phát này dành cho trường hợp muốn nghe toàn bộ bản thu gốc.</p>
           </section>
         )}
 
         <section className="official-pdf-section">
           <div className="section-heading">
-            <div><h2>Đề PDF nguyên bản</h2><p>Tải hoặc mở đề do Goethe-Institut phát hành.</p></div>
+            <div>
+              <span className="official-source-label">ORIGINAL PDF · VIEWER</span>
+              <h2>Xem đề gốc ngay trong app</h2>
+              <p>PDF đầy đủ của Goethe; có cả Kandidatenblätter và Prüferblätter, đáp án/transcript và tiêu chí chấm.</p>
+            </div>
           </div>
-          <div className="official-file-grid">
-            <a href={OFFICIAL.modellsatzPdf} target="_blank" rel="noreferrer" className="official-file-card">
-              <BookOpen size={19}/><span><b>B1-Modellsatz Erwachsene</b><small>Đề mẫu chính thức · PDF</small></span><ArrowRight size={15}/>
-            </a>
-            <a href={OFFICIAL.uebungssatzPdf} target="_blank" rel="noreferrer" className="official-file-card">
-              <BookOpen size={19}/><span><b>B1-Übungssatz Erwachsene</b><small>Bộ luyện chính thức · PDF</small></span><ArrowRight size={15}/>
-            </a>
+          <div className="official-set-switcher">
+            <button className={paperSet === 'modell' ? 'active' : ''} onClick={() => selectPaper('modell')}>B1-Modellsatz Erwachsene</button>
+            <button className={paperSet === 'uebung' ? 'active' : ''} onClick={() => selectPaper('uebung')}>B1-Übungssatz Erwachsene</button>
           </div>
-          <a className="official-text-link" href={OFFICIAL.overview} target="_blank" rel="noreferrer">Mở trang tổng hợp tài liệu Goethe-Institut</a>
+          <div className="official-pdf-viewer">
+            <iframe
+              src={pdfUrl + '#page=' + pdfStartPage[skill] + '&toolbar=1&navpanes=0'}
+              title={paperName + ' · ' + item.title + ' · PDF gốc Goethe'}
+              loading="lazy"
+              className="official-pdf-frame"
+            />
+          </div>
+          <div className="official-frame-footer">
+            <span>Đang mở trang bắt đầu của module {skillTitle[skill]}; có thể cuộn hoặc đổi trang trong trình xem PDF.</span>
+            <a href={pdfUrl} target="_blank" rel="noreferrer">Mở PDF gốc nếu trình duyệt không nhúng được <ArrowUpRight size={13}/></a>
+          </div>
         </section>
 
         {(skill === 'schreiben' || skill === 'sprechen') && (
@@ -167,7 +207,7 @@ function OfficialModule({
             <div className="section-heading">
               <div>
                 <h2>{skill === 'schreiben' ? 'Bản nháp cá nhân' : 'Ghi chú chuẩn bị phần nói'}</h2>
-                <p>Chỉ là vùng ghi chú riêng; nhiệm vụ thi phải xem tại nguồn Goethe ở phía trên.</p>
+                <p>Viết tại đây sau khi xem nhiệm vụ gốc ở khung bên trên. Đây chỉ là ghi chú riêng, không thay thế phiếu thi.</p>
               </div>
               <span className="local-draft-label"><CheckCircle2 size={13}/> Tự lưu trên thiết bị</span>
             </div>
@@ -175,8 +215,8 @@ function OfficialModule({
               value={draft}
               onChange={(event) => onDraftChange(event.target.value)}
               placeholder={skill === 'schreiben'
-                ? 'Mở đề gốc Goethe, sau đó viết bài của bạn tại đây…'
-                : 'Mở nhiệm vụ gốc Goethe, sau đó ghi ý chính để chuẩn bị…'}
+                ? 'Viết bài trả lời theo nhiệm vụ đang hiển thị ở trên…'
+                : 'Ghi các ý cần trình bày theo Folien trong đề gốc…'}
               rows={8}
             />
             <div className="official-note-footer"><span>{draft.trim() ? draft.trim().split(/\s+/).length + ' từ' : 'Chưa có ghi chú'}</span><span>Nội dung tự lưu, không được AI chấm điểm.</span></div>
@@ -186,16 +226,16 @@ function OfficialModule({
 
       <aside className="study-side-card official-side-card">
         <span className="side-card-eyebrow">NGUỒN VÀ QUY TRÌNH</span>
-        <h3>Ưu tiên bản gốc</h3>
-        <div className="official-check-row"><CheckCircle2 size={16}/><span>Đề lấy từ Goethe-Institut</span></div>
-        <div className="official-check-row"><CheckCircle2 size={16}/><span>Audio Hören là file gốc</span></div>
-        <div className="official-check-row"><CheckCircle2 size={16}/><span>Không tự tạo câu hỏi thi</span></div>
-        <div className="official-check-row"><CheckCircle2 size={16}/><span>Không dùng giọng TTS thay audio</span></div>
+        <h3>Không rời workspace</h3>
+        <div className="official-check-row"><CheckCircle2 size={16}/><span>Đề tương tác Goethe nhúng trong app</span></div>
+        <div className="official-check-row"><CheckCircle2 size={16}/><span>PDF gốc có thể xem trong app</span></div>
+        <div className="official-check-row"><CheckCircle2 size={16}/><span>Hören dùng audio MP4 gốc</span></div>
+        <div className="official-check-row"><CheckCircle2 size={16}/><span>Không tạo đề hoặc TTS thay thế</span></div>
         <div className="official-side-note">
-          <b>Phân biệt nguồn</b>
-          <p>Bài thi mẫu tương tác, PDF và audio do Goethe lưu trữ. Tài liệu Hueber/telc nằm riêng trong Thư viện và chỉ là tài liệu bổ sung.</p>
+          <b>Về khung nội dung</b>
+          <p>DeutschB1 chỉ nhúng tài liệu do Goethe đang lưu trữ. Nếu trình duyệt hoặc máy chủ nguồn chặn nhúng, dùng nút mở nguồn dự phòng ngay cạnh khung đó.</p>
         </div>
-        <a className="outline-button full official-side-button" href={OFFICIAL.overview} target="_blank" rel="noreferrer">Trang nguồn Goethe <ArrowRight size={14}/></a>
+        <a className="outline-button full official-side-button" href={OFFICIAL.overview} target="_blank" rel="noreferrer">Thông tin nguồn Goethe <ArrowRight size={14}/></a>
       </aside>
     </div>
   );
