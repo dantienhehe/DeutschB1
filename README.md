@@ -1,37 +1,42 @@
 # DeutschB1
 
-Vietnamese-first web app for Goethe-Zertifikat B1 preparation.
+A Vietnamese-first self-study web app for Goethe-Zertifikat B1.
 
-## Current MVP
-- Responsive learner dashboard for desktop and mobile.
-- Navigation for Lesen, Hören, Schreiben, Sprechen, vocabulary, grammar and learning path.
-- Original sample reading/listening-style exercise with answer checking.
-- Writing prompt with word counter and speaking preparation prompts.
-- Mini grammar quiz and local session progress.
-- **Exam resource library** at `/library`, collecting official Goethe adult/youth model sets, Goethe B1 wordlist, official online practice, Hueber sample tests and a clearly separated telc B1 supplementary sample.
-- Official PDFs and audio are linked/played from their publishers' sources rather than copied to this repository.
+## Implemented study features
+
+- Personal study workspace: dashboard, module navigation, skill progress and results history.
+- Lesen: 30 original practice items across five reading groups, instant answer feedback, Vietnamese explanations and a 65-minute exam mode.
+- Hören: 30 original listening items across four listening groups. German text-to-speech uses the device/browser de-DE voice, includes transcript reveal for practice, and a 40-minute exam mode.
+- Schreiben: all three writing tasks with word counts, autosaved drafts, sample responses, requirements checklist and a four-criterion self-assessment; 60-minute mode.
+- Sprechen: all three speaking parts, prompts, planning cues, German Redemittel, browser speech recognition (when supported), saved transcripts and self-assessment; 15-minute pair-exam simulation.
+- Wortschatz: B1 flashcards with Vietnamese meanings, German examples and local spaced-repetition scheduling.
+- History: saves completed quiz results and self-assessment results locally.
+- Exam resource library at `/library`: publisher-hosted Goethe model sets, audio resources, Goethe wordlist, online sample practice, Hueber resources and separately-labelled telc practice.
 
 ## Tech stack
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS v4
-- Lucide icons
 
-## Run locally
+- Next.js 16 / React 19 / TypeScript
+- Tailwind CSS v4 and custom responsive CSS
+- Browser localStorage for personal drafts, study history and vocabulary review
+- Web Speech API for device German text-to-speech and optional speech recognition
+
+## Local development
+
 ```bash
 npm install
 npm run dev
 ```
 
-## Deployment
-Import this GitHub repository into Vercel. Framework preset: Next.js. No environment variables are required for the current demo MVP.
+## Data and privacy
 
-## Content & rights
-DeutschB1 is an independent self-study project and is not affiliated with Goethe-Institut, ÖSD, Hueber or telc. Official practice materials remain hosted by their respective publishers and are accessed through source links. The exam resource page separates Goethe-style resources from telc material because the exam formats differ. Any original exercises authored for this app are separate from official tests.
+The current self-study edition stores progress and drafts locally in the browser on the device used. It does not yet provide user accounts, cross-device sync, cloud database backups or AI examiner grading. Speech recognition is browser-dependent and may use the browser/platform speech service. Do not store sensitive personal information in study drafts.
 
-## Next milestones
-1. Supabase authentication and persistent progress.
-2. More original Goethe B1-style practice content for all four modules.
-3. Timed mock exam flow and skill analytics.
-4. Optional AI feedback for writing and speaking after API configuration.
+## Exam accuracy and content
+
+The app follows the public Goethe B1 module durations and module structure for practice: Lesen (65 minutes, 30 items), Hören (approx. 40 minutes, 30 items), Schreiben (60 minutes, 3 tasks), and Sprechen (approx. 15 minutes as a pair exam; separate preparation time applies). The pass threshold is 60/100 for each module. Reading/listening practice scores are calculated from the 30-item checkpoint count using the published 3.33 conversion. Writing and speaking scores in this app are self-assessments, not official or AI-issued Goethe scores.
+
+Original questions in `lib/practice-data.ts` are independent practice content, not copied official exam questions. Official PDFs, audio, videos and publisher materials remain hosted by their publishers and are opened through source links. DeutschB1 is not affiliated with Goethe-Institut, ÖSD, Hueber or telc.
+
+## Automatic deployment
+
+Vercel native Git deployment requires the GitHub account to be added to the Vercel account's **Login Connections** and the repository to be selected as the project's connected Git repository. The project currently has manual source deployments until this account-level authorization is completed.
