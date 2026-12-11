@@ -1,6 +1,6 @@
 {
   "name": "deutschb1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,9 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "next": "15.3.3",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "lucide-react": "^0.468.0"
   },
   "devDependencies": {
@@ -19,9 +19,9 @@
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3",
     "@types/node": "^22.15.30",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "eslint": "^9.28.0",
-    "eslint-config-next": "15.3.3"
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1"
   }
 }
