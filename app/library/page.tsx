@@ -190,7 +190,7 @@ export default function LibraryPage() {
       <section className="library-hero">
         <div className="library-eyebrow"><BookOpen size={15} /> THƯ VIỆN ÔN THI</div>
         <h1>Kho đề Goethe B1</h1>
-        <p>Một nơi tập trung đề mẫu, audio, từ vựng và nguồn luyện thi đáng tin cậy. Tài liệu gốc vẫn mở từ website của nhà phát hành.</p>
+        <p>Ưu tiên đề, audio và video nguyên bản của Goethe-Institut. Hueber và telc được tách riêng thành tài liệu bổ trợ, không trộn vào đề Goethe.</p>
         <div className="library-stats">
           <div><b>{goetheCount}</b><span>nguồn Goethe</span></div>
           <div><b>{pdfCount}</b><span>tài liệu PDF/liên kết</span></div>
@@ -201,7 +201,7 @@ export default function LibraryPage() {
 
       <section className="library-notice">
         <ShieldCheck size={18} />
-        <div><b>Liên kết tới tài liệu gốc</b><p>DeutschB1 không sao chép hoặc phát lại tệp PDF có bản quyền trên máy chủ riêng. Các nút PDF/audio mở tài liệu do Goethe-Institut, Hueber hoặc telc cung cấp; dùng cho việc tự học và tuân thủ điều kiện của từng nguồn.</p></div>
+        <div><b>Ưu tiên nguồn gốc</b><p>Đề và audio Goethe được mở hoặc phát trực tiếp từ nguồn chính chủ. DeutschB1 không tự dựng đề thay thế, không tạo giọng đọc TTS cho Hören và không lưu bản sao tài liệu có bản quyền trên máy chủ riêng.</p></div>
       </section>
 
       <section className="library-controls">
