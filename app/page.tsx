@@ -124,6 +124,7 @@ export default function Home() {
       <div className="brand"><div className="brand-mark">D</div><div><b>deutsch<span>b1</span></b><small>GOETHE EXAM PREP</small></div><button className="close-menu" onClick={()=>setMenu(false)}><X size={18}/></button></div>
       <div className="side-label">HỌC TẬP</div>
       <nav>{nav.map(([label,Icon])=><button key={label} onClick={()=>start(label)} className={`nav-item ${active===label?'active':''}`}><Icon size={18}/><span>{label}</span>{label==='Thi thử Goethe'&&<span className="new-pill">NEW</span>}</button>)}</nav>
+      <a className="nav-item library-nav-link" href="/library"><BookOpen size={18}/><span>Thư viện đề</span><span className="new-pill">9 NGUỒN</span></a>
       <div className="side-label tools-label">CÔNG CỤ</div>
       <button className={`nav-item ${active==='Từ vựng'?'active':''}`} onClick={()=>start('Từ vựng')}><BookOpen size={18}/><span>Từ vựng B1</span></button>
       <button className={`nav-item ${active==='Ngữ pháp'?'active':''}`} onClick={()=>start('Ngữ pháp')}><Target size={18}/><span>Ngữ pháp B1</span></button>
